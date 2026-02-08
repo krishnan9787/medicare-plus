@@ -1,0 +1,1031 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthCare Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        :root {
+            --primary: #2563eb;
+            --secondary: #7c3aed;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .slide-up {
+            animation: slideUp 0.5s ease forwards;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-md w-full glass rounded-2xl card-shadow p-8 slide-up">
+            <div class="text-center mb-10">
+                <div class="w-20 h-20 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-heartbeat text-white text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">HealthCare Assistant</h1>
+                <p class="text-gray-600">Your personal health companion</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 mb-2" for="email">Email Address</label>
+                    <input type="email" id="email" required 
+                           class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 transition"
+                           placeholder="you@example.com">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2" for="password">Password</label>
+                    <input type="password" id="password" required 
+                           class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 transition"
+                           placeholder="••••••••">
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember" class="h-4 w-4 text-blue-600 rounded">
+                        <label for="remember" class="ml-2 text-gray-700">Remember me</label>
+                    </div>
+                    <a href="#" class="text-blue-600 hover:text-blue-800 text-sm">Forgot password?</a>
+                </div>
+                
+                <button type="submit" id="loginBtn" 
+                        class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover-lift pulse">
+                    <span>Enter Healthcare Portal</span>
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </form>
+            
+            <div class="mt-8 text-center">
+                <p class="text-gray-600">Don't have an account? 
+                    <a href="#" class="text-blue-600 font-semibold hover:text-blue-800">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (Hidden Initially) -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="gradient-bg text-white sticky top-0 z-50">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h1 class="text-xl font-bold">HealthCare Assistant</h1>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <button id="notificationBtn" class="relative p-2 rounded-full hover:bg-white/10">
+                            <i class="fas fa-bell"></i>
+                            <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                        <div class="relative">
+                            <button id="userMenuBtn" class="flex items-center space-x-2 p-2 rounded-lg hover:bg-white/10">
+                                <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <span>User</span>
+                                <i class="fas fa-chevron-down text-sm"></i>
+                            </button>
+                            <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 text-gray-800">
+                                <a href="#" class="block px-4 py-2 hover:bg-gray-100">Profile</a>
+                                <a href="#" class="block px-4 py-2 hover:bg-gray-100">Settings</a>
+                                <a href="#" id="logoutBtn" class="block px-4 py-2 hover:bg-gray-100 text-red-600">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8">
+            <!-- Dashboard Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl p-6 card-shadow hover-lift">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">BMI Score</p>
+                            <h3 class="text-2xl font-bold mt-2" id="bmiScore">24.2</h3>
+                            <p class="text-green-600 text-sm mt-1">Healthy</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-weight text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 card-shadow hover-lift">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Health Records</p>
+                            <h3 class="text-2xl font-bold mt-2" id="recordCount">15</h3>
+                            <p class="text-blue-600 text-sm mt-1">Last updated today</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-medical text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 card-shadow hover-lift">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">AI Consultations</p>
+                            <h3 class="text-2xl font-bold mt-2" id="aiConsultations">8</h3>
+                            <p class="text-purple-600 text-sm mt-1">This month</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-robot text-purple-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 card-shadow hover-lift">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Emergency Contacts</p>
+                            <h3 class="text-2xl font-bold mt-2">12</h3>
+                            <p class="text-red-600 text-sm mt-1">Nearby hospitals</p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-phone-alt text-red-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Features Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+                <!-- AI Doctor Assistant -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl card-shadow overflow-hidden">
+                        <div class="gradient-bg p-6 text-white">
+                            <h2 class="text-2xl font-bold flex items-center">
+                                <i class="fas fa-robot mr-3"></i> AI Doctor Assistant
+                            </h2>
+                            <p class="opacity-90 mt-2">Get instant health advice powered by AI</p>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div id="chatContainer" class="h-64 overflow-y-auto mb-4 p-4 bg-gray-50 rounded-lg">
+                                <div class="flex justify-start mb-4">
+                                    <div class="bg-blue-100 rounded-2xl rounded-bl-none p-4 max-w-xs">
+                                        <p>Hello! I'm your AI Health Assistant. How can I help you today?</p>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end mb-4">
+                                    <div class="bg-green-100 rounded-2xl rounded-br-none p-4 max-w-xs">
+                                        <p>I have a headache and slight fever since yesterday.</p>
+                                    </div>
+                                </div>
+                                <div class="flex justify-start mb-4">
+                                    <div class="bg-blue-100 rounded-2xl rounded-bl-none p-4 max-w-xs">
+                                        <p>Headache with fever could indicate various conditions. It's important to monitor your temperature. Have you taken any medication?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-2">
+                                <input type="text" id="aiInput" placeholder="Describe your symptoms..." 
+                                       class="flex-1 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                                <button id="sendBtn" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover-lift">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <h3 class="font-bold text-gray-800 mb-3">Quick Questions</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <button class="quick-question bg-gray-100 hover:bg-blue-100 text-gray-800 px-4 py-2 rounded-full text-sm transition">
+                                        Headache remedies
+                                    </button>
+                                    <button class="quick-question bg-gray-100 hover:bg-blue-100 text-gray-800 px-4 py-2 rounded-full text-sm transition">
+                                        Fever symptoms
+                                    </button>
+                                    <button class="quick-question bg-gray-100 hover:bg-blue-100 text-gray-800 px-4 py-2 rounded-full text-sm transition">
+                                        Diet for diabetes
+                                    </button>
+                                    <button class="quick-question bg-gray-100 hover:bg-blue-100 text-gray-800 px-4 py-2 rounded-full text-sm transition">
+                                        Exercise tips
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BMI Calculator -->
+                <div>
+                    <div class="bg-white rounded-2xl card-shadow overflow-hidden h-full">
+                        <div class="bg-gradient-to-r from-green-500 to-emerald-600 p-6 text-white">
+                            <h2 class="text-2xl font-bold flex items-center">
+                                <i class="fas fa-calculator mr-3"></i> BMI Calculator
+                            </h2>
+                            <p class="opacity-90 mt-2">Calculate your Body Mass Index</p>
+                        </div>
+                        
+                        <div class="p-6">
+                            <form id="bmiForm">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">Height (cm)</label>
+                                        <input type="number" id="height" required min="100" max="250" value="170"
+                                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-200">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">Weight (kg)</label>
+                                        <input type="number" id="weight" required min="30" max="200" value="70"
+                                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-200">
+                                    </div>
+                                    
+                                    <button type="submit" 
+                                            class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-lg font-semibold hover-lift">
+                                        Calculate BMI
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <div id="bmiResult" class="mt-6 p-4 rounded-lg bg-gray-50 hidden">
+                                <h3 class="font-bold text-gray-800 mb-2">Your BMI Result</h3>
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-3xl font-bold" id="bmiValue">0</p>
+                                        <p class="text-gray-600" id="bmiCategory">Category</p>
+                                    </div>
+                                    <div class="w-20 h-20" id="bmiGauge"></div>
+                                </div>
+                                <div class="mt-4 text-sm text-gray-600" id="bmiAdvice"></div>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <h3 class="font-bold text-gray-800 mb-3">BMI Categories</h3>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span>Underweight</span>
+                                        <span class="font-semibold">&lt; 18.5</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span>Normal weight</span>
+                                        <span class="font-semibold">18.5 - 24.9</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span>Overweight</span>
+                                        <span class="font-semibold">25 - 29.9</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span>Obesity</span>
+                                        <span class="font-semibold">≥ 30</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Records & Emergency Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Health Records Storage -->
+                <div class="bg-white rounded-2xl card-shadow overflow-hidden">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-600 p-6 text-white">
+                        <h2 class="text-2xl font-bold flex items-center">
+                            <i class="fas fa-file-medical mr-3"></i> Health Records
+                        </h2>
+                        <p class="opacity-90 mt-2">Store and access your medical history</p>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-bold text-gray-800">Recent Records</h3>
+                            <button id="addRecordBtn" class="gradient-bg text-white px-4 py-2 rounded-lg text-sm hover-lift">
+                                <i class="fas fa-plus mr-2"></i> Add Record
+                            </button>
+                        </div>
+                        
+                        <div id="recordsList" class="space-y-4 max-h-80 overflow-y-auto">
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                        <i class="fas fa-file-prescription text-blue-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">Blood Test Report</h4>
+                                        <p class="text-sm text-gray-600">15 Oct 2023</p>
+                                    </div>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                        <i class="fas fa-vial text-green-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">COVID-19 Vaccine</h4>
+                                        <p class="text-sm text-gray-600">22 Sep 2023</p>
+                                    </div>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                                        <i class="fas fa-x-ray text-purple-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">X-Ray Scan</h4>
+                                        <p class="text-sm text-gray-600">05 Aug 2023</p>
+                                    </div>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <h3 class="font-bold text-gray-800 mb-3">Upload New Record</h3>
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                                <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl mb-4"></i>
+                                <p class="text-gray-600 mb-4">Drag & drop files or click to upload</p>
+                                <input type="file" id="recordUpload" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
+                                <label for="recordUpload" class="gradient-bg text-white px-6 py-2 rounded-lg cursor-pointer hover-lift inline-block">
+                                    Browse Files
+                                </label>
+                                <p class="text-sm text-gray-500 mt-4">Supports PDF, JPG, PNG (Max 10MB)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Numbers & Videos -->
+                <div>
+                    <!-- Emergency Numbers -->
+                    <div class="bg-white rounded-2xl card-shadow overflow-hidden mb-8">
+                        <div class="bg-gradient-to-r from-red-500 to-pink-600 p-6 text-white">
+                            <h2 class="text-2xl font-bold flex items-center">
+                                <i class="fas fa-phone-alt mr-3"></i> Emergency Contacts - India
+                            </h2>
+                            <p class="opacity-90 mt-2">Immediate medical assistance</p>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-4 bg-red-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                            <i class="fas fa-ambulance text-red-600"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold">National Emergency</h4>
+                                            <p class="text-sm text-gray-600">Ambulance & Police</p>
+                                        </div>
+                                    </div>
+                                    <a href="tel:112" class="text-red-600 font-bold text-xl hover:text-red-800">112</a>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-4 bg-red-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                            <i class="fas fa-hospital text-red-600"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold">Medical Emergency</h4>
+                                            <p class="text-sm text-gray-600">Ambulance</p>
+                                        </div>
+                                    </div>
+                                    <a href="tel:102" class="text-red-600 font-bold text-xl hover:text-red-800">102</a>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-4 bg-red-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                            <i class="fas fa-fire-extinguisher text-red-600"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold">Fire Department</h4>
+                                            <p class="text-sm text-gray-600">Fire & Rescue</p>
+                                        </div>
+                                    </div>
+                                    <a href="tel:101" class="text-red-600 font-bold text-xl hover:text-red-800">101</a>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <h3 class="font-bold text-gray-800 mb-3">Nearby Hospitals</h3>
+                                <div id="hospitalsList" class="space-y-3">
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div>
+                                            <h4 class="font-semibold">Apollo Hospital</h4>
+                                            <p class="text-sm text-gray-600">2.5 km away</p>
+                                        </div>
+                                        <a href="tel:+911234567890" class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-phone-alt mr-2"></i>Call
+                                        </a>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div>
+                                            <h4 class="font-semibold">AIIMS Delhi</h4>
+                                            <p class="text-sm text-gray-600">7.8 km away</p>
+                                        </div>
+                                        <a href="tel:+911234567891" class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-phone-alt mr-2"></i>Call
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Videos -->
+                    <div class="bg-white rounded-2xl card-shadow overflow-hidden">
+                        <div class="bg-gradient-to-r from-purple-500 to-pink-500 p-6 text-white">
+                            <h2 class="text-2xl font-bold flex items-center">
+                                <i class="fas fa-video mr-3"></i> Health Education Videos
+                            </h2>
+                            <p class="opacity-90 mt-2">Learn about common health issues</p>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="space-y-4">
+                                <div class="flex items-start p-4 bg-gray-50 rounded-lg hover:bg-purple-50 transition">
+                                    <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                        <i class="fas fa-play-circle text-purple-600 text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">First Aid Basics</h4>
+                                        <p class="text-sm text-gray-600 mb-2">Learn essential first aid techniques for emergencies</p>
+                                        <span class="inline-block bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">12:45 min</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start p-4 bg-gray-50 rounded-lg hover:bg-purple-50 transition">
+                                    <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                        <i class="fas fa-play-circle text-purple-600 text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">Yoga for Back Pain</h4>
+                                        <p class="text-sm text-gray-600 mb-2">Simple yoga exercises to relieve back pain</p>
+                                        <span class="inline-block bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">18:20 min</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start p-4 bg-gray-50 rounded-lg hover:bg-purple-50 transition">
+                                    <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                        <i class="fas fa-play-circle text-purple-600 text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">Managing Diabetes</h4>
+                                        <p class="text-sm text-gray-600 mb-2">Diet and lifestyle tips for diabetes management</p>
+                                        <span class="inline-block bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">22:10 min</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button id="viewMoreVideos" class="w-full mt-6 py-3 border-2 border-purple-600 text-purple-600 rounded-lg font-semibold hover:bg-purple-50 transition">
+                                View More Videos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-900 text-white mt-12">
+            <div class="container mx-auto px-4 py-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-6 md:mb-0">
+                        <div class="flex items-center space-x-2 mb-4">
+                            <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <h2 class="text-xl font-bold">HealthCare Assistant</h2>
+                        </div>
+                        <p class="text-gray-400">Your health, our priority. 24/7 medical assistance.</p>
+                    </div>
+                    
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-facebook-f text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-linkedin-in text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                    <p>© 2023 HealthCare Assistant. All rights reserved. | 
+                       <a href="#" class="hover:text-white">Privacy Policy</a> | 
+                       <a href="#" class="hover:text-white">Terms of Service</a>
+                    </p>
+                    <p class="mt-2">This application is for educational purposes only. Consult a real doctor for medical advice.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal for Add Record -->
+    <div id="addRecordModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 card-shadow slide-up">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">Add Health Record</h3>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-800">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="recordForm">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Record Title</label>
+                        <input type="text" id="recordTitle" required
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                               placeholder="e.g., Blood Test Report">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 mb-2">Record Type</label>
+                        <select id="recordType" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                            <option>Prescription</option>
+                            <option>Lab Report</option>
+                            <option>Scan/X-Ray</option>
+                            <option>Vaccination</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 mb-2">Date</label>
+                        <input type="date" id="recordDate" required
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 mb-2">Notes</label>
+                        <textarea id="recordNotes" rows="3"
+                                  class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                                  placeholder="Any additional notes..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 mb-2">Upload File</label>
+                        <input type="file" id="recordFile"
+                               class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                    </div>
+                </div>
+                
+                <div class="flex space-x-4 mt-8">
+                    <button type="button" id="cancelRecord" class="flex-1 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 gradient-bg text-white py-3 rounded-lg font-semibold hover-lift">
+                        Save Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const mainApp = document.getElementById('mainApp');
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenu = document.getElementById('userMenu');
+        const notificationBtn = document.getElementById('notificationBtn');
+        const bmiForm = document.getElementById('bmiForm');
+        const bmiResult = document.getElementById('bmiResult');
+        const bmiValue = document.getElementById('bmiValue');
+        const bmiCategory = document.getElementById('bmiCategory');
+        const bmiAdvice = document.getElementById('bmiAdvice');
+        const aiInput = document.getElementById('aiInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatContainer = document.getElementById('chatContainer');
+        const quickQuestions = document.querySelectorAll('.quick-question');
+        const addRecordBtn = document.getElementById('addRecordBtn');
+        const addRecordModal = document.getElementById('addRecordModal');
+        const closeModal = document.getElementById('closeModal');
+        const cancelRecord = document.getElementById('cancelRecord');
+        const recordForm = document.getElementById('recordForm');
+        const recordsList = document.getElementById('recordsList');
+        const viewMoreVideos = document.getElementById('viewMoreVideos');
+        const recordUpload = document.getElementById('recordUpload');
+
+        // Sample AI responses
+        const aiResponses = [
+            "I understand. For headache and fever, I recommend rest, hydration, and over-the-counter pain relievers like paracetamol. If fever persists beyond 3 days or exceeds 102°F, please consult a doctor.",
+            "That sounds concerning. Have you noticed any other symptoms like cough, body aches, or fatigue?",
+            "Based on common symptoms, this could be a viral infection. Ensure you get plenty of rest and fluids.",
+            "I'm an AI assistant and cannot replace a real doctor. If symptoms worsen, please seek medical attention immediately.",
+            "For fever management, try lukewarm sponge baths and stay in a cool environment. Monitor your temperature every 4 hours."
+        ];
+
+        // Login Handler
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Simple validation
+            if (email && password) {
+                // Show loading state
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Authenticating...';
+                loginBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Hide login, show main app
+                    loginPage.style.opacity = '0';
+                    loginPage.style.transition = 'opacity 0.5s ease';
+                    
+                    setTimeout(() => {
+                        loginPage.classList.add('hidden');
+                        mainApp.classList.remove('hidden');
+                        mainApp.classList.add('fade-in');
+                        
+                        // Reset login button
+                        loginBtn.innerHTML = '<span>Enter Healthcare Portal</span><i class="fas fa-arrow-right ml-2"></i>';
+                        loginBtn.disabled = false;
+                    }, 500);
+                }, 1500);
+            } else {
+                alert('Please enter both email and password');
+            }
+        });
+
+        // Logout Handler
+        logoutBtn.addEventListener('click', function() {
+            if (confirm('Are you sure you want to logout?')) {
+                mainApp.classList.add('hidden');
+                loginPage.classList.remove('hidden');
+                loginPage.style.opacity = '1';
+                document.getElementById('email').value = '';
+                document.getElementById('password').value = '';
+            }
+        });
+
+        // User Menu Toggle
+        userMenuBtn.addEventListener('click', function() {
+            userMenu.classList.toggle('hidden');
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!userMenuBtn.contains(event.target) && !userMenu.contains(event.target)) {
+                userMenu.classList.add('hidden');
+            }
+        });
+
+        // BMI Calculator
+        bmiForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const height = parseFloat(document.getElementById('height').value) / 100; // Convert to meters
+            const weight = parseFloat(document.getElementById('weight').value);
+            
+            if (height > 0 && weight > 0) {
+                const bmi = (weight / (height * height)).toFixed(1);
+                bmiValue.textContent = bmi;
+                
+                let category = '';
+                let advice = '';
+                let color = '';
+                
+                if (bmi < 18.5) {
+                    category = 'Underweight';
+                    advice = 'Consider consulting a nutritionist to gain healthy weight.';
+                    color = 'text-yellow-600';
+                } else if (bmi >= 18.5 && bmi <= 24.9) {
+                    category = 'Normal weight';
+                    advice = 'Great! Maintain your current weight with balanced diet and exercise.';
+                    color = 'text-green-600';
+                } else if (bmi >= 25 && bmi <= 29.9) {
+                    category = 'Overweight';
+                    advice = 'Consider moderate exercise and a balanced diet to reach a healthy weight.';
+                    color = 'text-orange-600';
+                } else {
+                    category = 'Obesity';
+                    advice = 'Please consult a healthcare provider for a weight management plan.';
+                    color = 'text-red-600';
+                }
+                
+                bmiCategory.textContent = category;
+                bmiCategory.className = 'text-gray-600 ' + color;
+                bmiAdvice.textContent = advice;
+                
+                // Create simple BMI gauge
+                const gauge = document.getElementById('bmiGauge');
+                gauge.innerHTML = `
+                    <svg viewBox="0 0 36 36" class="w-full h-full">
+                        <path d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="#E5E7EB"
+                            stroke-width="3"
+                            stroke-dasharray="100, 100"
+                        />
+                        <path d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="${bmi < 18.5 ? '#F59E0B' : bmi <= 24.9 ? '#10B981' : bmi <= 29.9 ? '#F97316' : '#EF4444'}"
+                            stroke-width="3"
+                            stroke-dasharray="${Math.min(bmi/40*100, 100)}, 100"
+                        />
+                        <text x="18" y="20.5" text-anchor="middle" font-size="8" fill="${bmi < 18.5 ? '#F59E0B' : bmi <= 24.9 ? '#10B981' : bmi <= 29.9 ? '#F97316' : '#EF4444'}">${bmi}</text>
+                    </svg>
+                `;
+                
+                // Show result
+                bmiResult.classList.remove('hidden');
+                bmiResult.classList.add('slide-up');
+                
+                // Update dashboard BMI
+                document.getElementById('bmiScore').textContent = bmi;
+            }
+        });
+
+        // AI Chat Functionality
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex mb-4 ${isUser ? 'justify-end' : 'justify-start'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = `${isUser ? 'bg-green-100 rounded-2xl rounded-br-none' : 'bg-blue-100 rounded-2xl rounded-bl-none'} p-4 max-w-xs`;
+            contentDiv.innerHTML = `<p>${message}</p>`;
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        sendBtn.addEventListener('click', function() {
+            const message = aiInput.value.trim();
+            if (message) {
+                addMessage(message, true);
+                aiInput.value = '';
+                
+                // Simulate AI thinking
+                sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                sendBtn.disabled = true;
+                
+                setTimeout(() => {
+                    const randomResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+                    addMessage(randomResponse, false);
+                    
+                    sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+                    sendBtn.disabled = false;
+                    
+                    // Update consultation count
+                    const consultationCount = document.getElementById('aiConsultations');
+                    consultationCount.textContent = parseInt(consultationCount.textContent) + 1;
+                }, 1000 + Math.random() * 2000);
+            }
+        });
+
+        aiInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendBtn.click();
+            }
+        });
+
+        // Quick Questions
+        quickQuestions.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const question = this.textContent;
+                aiInput.value = question;
+                sendBtn.click();
+            });
+        });
+
+        // Record Management
+        addRecordBtn.addEventListener('click', function() {
+            addRecordModal.classList.remove('hidden');
+        });
+
+        closeModal.addEventListener('click', function() {
+            addRecordModal.classList.add('hidden');
+        });
+
+        cancelRecord.addEventListener('click', function() {
+            addRecordModal.classList.add('hidden');
+        });
+
+        recordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('recordTitle').value;
+            const type = document.getElementById('recordType').value;
+            const date = document.getElementById('recordDate').value;
+            
+            // Create new record element
+            const recordItem = document.createElement('div');
+            recordItem.className = 'flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition slide-up';
+            recordItem.innerHTML = `
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                        <i class="fas fa-file-prescription text-blue-600"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold">${title}</h4>
+                        <p class="text-sm text-gray-600">${new Date(date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })} • ${type}</p>
+                    </div>
+                </div>
+                <button class="text-blue-600 hover:text-blue-800">
+                    <i class="fas fa-eye"></i>
+                </button>
+            `;
+            
+            recordsList.insertBefore(recordItem, recordsList.firstChild);
+            
+            // Update record count
+            const recordCount = document.getElementById('recordCount');
+            recordCount.textContent = parseInt(recordCount.textContent) + 1;
+            
+            // Reset form and close modal
+            recordForm.reset();
+            addRecordModal.classList.add('hidden');
+            
+            // Show success message
+            alert('Health record added successfully!');
+        });
+
+        // File Upload
+        recordUpload.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                const fileName = e.target.files[0].name;
+                alert(`File "${fileName}" uploaded successfully!`);
+                
+                // Update record count
+                const recordCount = document.getElementById('recordCount');
+                recordCount.textContent = parseInt(recordCount.textContent) + 1;
+            }
+        });
+
+        // View More Videos
+        viewMoreVideos.addEventListener('click', function() {
+            const videoSection = document.querySelector('.bg-gradient-to-r.from-purple-500.to-pink-500').parentElement;
+            const newVideo = document.createElement('div');
+            newVideo.className = 'flex items-start p-4 bg-gray-50 rounded-lg hover:bg-purple-50 transition slide-up';
+            newVideo.innerHTML = `
+                <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                    <i class="fas fa-play-circle text-purple-600 text-2xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold">Mental Health Awareness</h4>
+                    <p class="text-sm text-gray-600 mb-2">Understanding and managing stress and anxiety</p>
+                    <span class="inline-block bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">25:30 min</span>
+                </div>
+            `;
+            
+            videoSection.querySelector('.space-y-4').appendChild(newVideo);
+            this.textContent = 'Loading More...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                this.textContent = 'View More Videos';
+                this.disabled = false;
+            }, 1000);
+        });
+
+        // Notification Button
+        notificationBtn.addEventListener('click', function() {
+            alert('You have 3 new notifications:\n1. BMI checkup reminder\n2. New health video available\n3. Medical appointment tomorrow');
+        });
+
+        // Set current date for record form
+        document.getElementById('recordDate').valueAsDate = new Date();
+
+        // Initialize tooltips for emergency numbers
+        document.querySelectorAll('a[href^="tel:"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (!confirm(`Call ${this.textContent}?`)) {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // Add sample hospital data
+        const hospitals = [
+            { name: "Fortis Hospital", distance: "3.2 km", phone: "+911234567892" },
+            { name: "Max Healthcare", distance: "5.1 km", phone: "+911234567893" }
+        ];
+
+        // Simulate loading hospitals after delay
+        setTimeout(() => {
+            hospitals.forEach(hospital => {
+                const hospitalDiv = document.createElement('div');
+                hospitalDiv.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg slide-up';
+                hospitalDiv.innerHTML = `
+                    <div>
+                        <h4 class="font-semibold">${hospital.name}</h4>
+                        <p class="text-sm text-gray-600">${hospital.distance} away</p>
+                    </div>
+                    <a href="tel:${hospital.phone}" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-phone-alt mr-2"></i>Call
+                    </a>
+                `;
+                document.getElementById('hospitalsList').appendChild(hospitalDiv);
+            });
+        }, 2000);
+    </script>
+</body>
+</html>
